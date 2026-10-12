@@ -1,0 +1,14 @@
+# Thư viện chính thức của Google Gemini SDK (hỗ trợ gemini-2.5-flash & Native Function Calling)
+google-genai>=1.10.0
+
+# Công cụ tìm kiếm web miễn phí không cần API key
+duckduckgo-search>=7.0.0
+
+# Khung giao diện web tương tác
+streamlit>=1.40.0
+
+# Nạp biến môi trường từ tệp .env
+python-dotenv>=1.0.1
+
+# Xử lý bảng dữ liệu hiển thị trên dashboard
+pandas>=2.2.0
