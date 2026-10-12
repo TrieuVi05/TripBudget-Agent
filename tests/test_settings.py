@@ -7,9 +7,12 @@ import unittest
 from config.settings import (
     DEFAULT_DEMO_SCENARIO,
     DEFAULT_GEMINI_MODEL,
+    DEMO_SCENARIOS,
     MAX_BUDGET_CORRECTION_ATTEMPTS,
+    SUPPORTED_CURRENCIES,
     AppSettings,
     load_settings,
+    validate_currency,
 )
 
 
@@ -35,6 +38,29 @@ class TestSettingsModule(unittest.TestCase):
             self.assertFalse(settings.is_api_key_configured())
             with self.assertRaises(ValueError):
                 settings.validate()
+
+    def test_demo_scenarios_structure(self) -> None:
+        """Kiểm tra toàn bộ kịch bản mẫu đều có đầy đủ trường thông số hợp lệ."""
+        self.assertGreaterEqual(len(DEMO_SCENARIOS), 4)
+        required_keys = {
+            "destination",
+            "duration_days",
+            "num_travelers",
+            "max_budget",
+            "currency",
+            "preferences",
+        }
+        for scenario_name, scenario in DEMO_SCENARIOS.items():
+            self.assertTrue(required_keys.issubset(scenario.keys()), msg=scenario_name)
+            self.assertGreater(scenario["max_budget"], 0)
+            self.assertIn(scenario["currency"], SUPPORTED_CURRENCIES)
+
+    def test_validate_currency(self) -> None:
+        """Kiểm tra chuẩn hóa và từ chối đơn vị tiền tệ không được hỗ trợ."""
+        self.assertEqual(validate_currency("vnd"), "VND")
+        self.assertEqual(validate_currency(" USD "), "USD")
+        with self.assertRaises(ValueError):
+            validate_currency("EUR")
 
 
 if __name__ == "__main__":
