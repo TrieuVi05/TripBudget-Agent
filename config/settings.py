@@ -48,6 +48,53 @@ DEFAULT_DEMO_SCENARIO: Dict[str, Any] = {
     ),
 }
 
+# Bộ kịch bản mẫu đa điểm đến phục vụ thử nghiệm nhanh trên thanh bên giao diện
+DEMO_SCENARIOS: Dict[str, Dict[str, Any]] = {
+    "Phú Quốc 4N3Đ (Kiểm chứng vượt ngân sách)": DEFAULT_DEMO_SCENARIO,
+    "Đà Lạt 3N2Đ (Nghỉ dưỡng & Săn mây)": {
+        "destination": "Đà Lạt, Việt Nam",
+        "duration_days": 3,
+        "num_travelers": 2,
+        "max_budget": 4_500_000,
+        "currency": "VND",
+        "preferences": (
+            "Ở villa rừng thông view đồi sang trọng, đi cà phê săn mây Cầu Đất, "
+            "ăn lẩu gà lá é, nướng ngói cao cấp và thuê xe ô tô tự lái đi ngoại ô."
+        ),
+        "special_requirements": (
+            "Ưu tiên không gian yên tĩnh, chụp ảnh đẹp và tối ưu chi phí nếu vượt 4,5 triệu."
+        ),
+    },
+    "Đà Nẵng - Hội An 4N3Đ (Nhóm bạn 4 người)": {
+        "destination": "Đà Nẵng - Hội An, Việt Nam",
+        "duration_days": 4,
+        "num_travelers": 4,
+        "max_budget": 10_000_000,
+        "currency": "VND",
+        "preferences": (
+            "Khách sạn 4 sao gần biển Mỹ Khê, đi Bà Nà Hills trọn gói buffet, "
+            "dạo phố cổ Hội An thả đèn hoa đăng, thưởng thức hải sản tươi sống."
+        ),
+        "special_requirements": (
+            "Lịch trình năng động cho nhóm 4 người, cân đối ngân sách trung bình 2,5 triệu/người."
+        ),
+    },
+    "Tokyo 5N4Đ (Quốc tế - Ngân sách USD)": {
+        "destination": "Tokyo, Nhật Bản",
+        "duration_days": 5,
+        "num_travelers": 2,
+        "max_budget": 1_200,
+        "currency": "USD",
+        "preferences": (
+            "Khách sạn trung tâm Shinjuku, thưởng thức sushi omakase cao cấp, "
+            "tham quan teamLab Planets, Tokyo Skytree và DisneySea."
+        ),
+        "special_requirements": (
+            "Tận dụng tàu điện công cộng và tự động thay thế nhà hàng/khách sạn nếu vượt 1.200 USD."
+        ),
+    },
+}
+
 
 @dataclass(frozen=True)
 class AppSettings:
