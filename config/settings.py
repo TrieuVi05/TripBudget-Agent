@@ -22,6 +22,23 @@ DEFAULT_GEMINI_MODEL: str = "gemini-2.5-flash"
 DEFAULT_TEMPERATURE: float = 0.4
 DEFAULT_CURRENCY: str = "VND"
 
+# Danh sách tiền tệ hỗ trợ cùng thông tin hiển thị cho giao diện
+SUPPORTED_CURRENCIES: Dict[str, Dict[str, Any]] = {
+    "VND": {"label": "Việt Nam Đồng (VNĐ)", "step": 500_000.0, "min_budget": 500_000.0},
+    "USD": {"label": "Đô la Mỹ (USD)", "step": 50.0, "min_budget": 100.0},
+}
+
+
+def validate_currency(currency: str) -> str:
+    """Chuẩn hóa và xác thực mã tiền tệ được hệ thống hỗ trợ."""
+    normalized = (currency or DEFAULT_CURRENCY).upper().strip()
+    if normalized not in SUPPORTED_CURRENCIES:
+        supported_list = ", ".join(SUPPORTED_CURRENCIES.keys())
+        raise ValueError(
+            f"Đơn vị tiền tệ '{currency}' chưa được hỗ trợ. Vui lòng chọn: {supported_list}."
+        )
+    return normalized
+
 # Hằng số giới hạn vòng lặp tác nhân và tự điều chỉnh ngân sách
 MAX_BUDGET_CORRECTION_ATTEMPTS: int = 3
 MAX_AGENT_STEPS: int = 15
