@@ -1,0 +1,26 @@
+# Biến môi trường & khóa bí mật (tuyệt đối không đưa lên Git)
+.env
+.env.local
+.env.*.local
+.streamlit/secrets.toml
+
+# Tệp biên dịch Python & bộ nhớ đệm
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Môi trường ảo Python
+.venv/
+venv/
+ENV/
+env/
+
+# Tệp hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
