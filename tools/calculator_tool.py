@@ -268,3 +268,43 @@ def calculate_total_cost(
         "itemized_details": itemized_details,
         "message": status_message,
     }
+
+
+def compare_budget_attempts(budget_history: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """So sánh chi phí giữa phương án kiểm toán đầu tiên và phương án cuối cùng.
+
+    Args:
+        budget_history: Danh sách ảnh chụp ngân sách theo thứ tự các lần kiểm toán.
+
+    Returns:
+        Từ điển tóm tắt mức tiết kiệm (số tiền và phần trăm giảm) hoặc None nếu ít hơn 2 lần.
+    """
+    if len(budget_history) < 2:
+        return None
+
+    initial = budget_history[0]
+    final = budget_history[-1]
+    currency = str(final.get("currency") or initial.get("currency") or "VND").upper()
+
+    initial_cost = _to_decimal(initial.get("total_cost", 0), "initial_cost")
+    final_cost = _to_decimal(final.get("total_cost", 0), "final_cost")
+    saved_dec = initial_cost - final_cost
+
+    if initial_cost > Decimal("0"):
+        reduction_pct = float(
+            ((saved_dec / initial_cost) * Decimal("100")).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        )
+    else:
+        reduction_pct = 0.0
+
+    saved_amount = _round_money(saved_dec, currency)
+    return {
+        "currency": currency,
+        "initial_cost": _round_money(initial_cost, currency),
+        "final_cost": _round_money(final_cost, currency),
+        "saved_amount": saved_amount,
+        "reduction_percent": reduction_pct,
+        "audit_rounds": len(budget_history),
+    }
