@@ -18,7 +18,7 @@ from config.settings import (
     DEMO_SCENARIOS,
 )
 from core.travel_agent import AgentLogEntry, AgentRunResult, TripRequest
-from tools.calculator_tool import format_currency
+from tools.calculator_tool import compute_cost_metrics, format_currency
 
 # Ánh xạ loại sự kiện nhật ký sang biểu tượng và nhãn tiếng Việt trực quan
 LOG_EVENT_METADATA: Dict[str, Tuple[str, str]] = {
@@ -345,8 +345,11 @@ def render_empty_state() -> None:
         )
 
 
-def render_budget_overview(result: AgentRunResult) -> None:
-    """Hiển thị bảng tổng quan tài chính, lịch sử tự điều chỉnh và phân bổ chi phí."""
+def render_budget_overview(
+    result: AgentRunResult,
+    trip: Optional[TripRequest] = None,
+) -> None:
+    """Hiển thị bảng tổng quan tài chính, mức tiết kiệm, lịch sử tự điều chỉnh và phân bổ chi phí."""
     summary = result.final_budget_summary
     if not summary:
         st.info("Chưa có dữ liệu kiểm toán ngân sách từ công cụ `calculate_total_cost`.")
@@ -373,6 +376,15 @@ def render_budget_overview(result: AgentRunResult) -> None:
             unsafe_allow_html=True,
         )
 
+    # Hiển thị thông báo mức tiết kiệm nếu Agent đã thực hiện tự điều chỉnh giảm chi phí
+    if result.savings_summary and result.savings_summary.get("saved_amount", 0) > 0:
+        saved_fmt = format_currency(result.savings_summary["saved_amount"], currency)
+        pct_fmt = f"{result.savings_summary['reduction_percent']:.1f}%"
+        st.success(
+            f"**Hiệu quả tự tối ưu ngân sách:** Agent đã giúp cắt giảm **{saved_fmt}** "
+            f"(-{pct_fmt}) so với phương án dự thảo ban đầu!"
+        )
+
     st.write("")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Ngân sách tối đa", format_currency(max_budget, currency))
@@ -394,9 +406,31 @@ def render_budget_overview(result: AgentRunResult) -> None:
     m4.metric(
         "Số vòng tự điều chỉnh",
         f"{result.correction_attempts} vòng",
-        delta=f"{len(result.budget_history)} lần kiểm toán",
+        delta=f"{len(result.budget_history)} lần kiểm toán | {result.elapsed_seconds:.1f}s",
         delta_color="off",
     )
+
+    # Hiển thị chỉ số chi phí bình quân theo hành khách và theo ngày nếu có TripRequest
+    if trip is not None:
+        unit_metrics = compute_cost_metrics(
+            total_cost=total_cost,
+            num_travelers=trip.num_travelers,
+            duration_days=trip.duration_days,
+            currency=currency,
+        )
+        p1, p2, p3 = st.columns(3)
+        p1.metric(
+            "Bình quân / người",
+            format_currency(unit_metrics["cost_per_person"], currency),
+        )
+        p2.metric(
+            "Bình quân / ngày (cả đoàn)",
+            format_currency(unit_metrics["cost_per_day"], currency),
+        )
+        p3.metric(
+            "Bình quân / người / ngày",
+            format_currency(unit_metrics["cost_per_person_per_day"], currency),
+        )
 
     # Hiển thị lịch sử tối ưu ngân sách qua các lần gọi calculate_total_cost
     if len(result.budget_history) >= 1:
