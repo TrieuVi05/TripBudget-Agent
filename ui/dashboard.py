@@ -15,6 +15,7 @@ import streamlit as st
 from config.settings import (
     AppSettings,
     DEFAULT_DEMO_SCENARIO,
+    DEMO_SCENARIOS,
 )
 from core.travel_agent import AgentLogEntry, AgentRunResult, TripRequest
 from tools.calculator_tool import format_currency
@@ -163,11 +164,16 @@ def render_sidebar_settings(base_settings: AppSettings) -> Tuple[str, int]:
 
         st.markdown("---")
         st.subheader("Kịch bản Kiểm chứng Nhanh")
-        st.caption(
-            "Kịch bản mặc định (Phú Quốc 4 ngày 2 người, ngân sách 7 triệu nhưng yêu cầu resort 5 sao) "
-            "được thiết kế để kích hoạt vòng lặp tự điều chỉnh ngân sách ngay lần chạy đầu."
+        selected_preset = st.selectbox(
+            "Chọn kịch bản mẫu",
+            options=list(DEMO_SCENARIOS.keys()),
+            help="Chọn nhanh một trong các kịch bản du lịch mẫu để kiểm thử cơ chế tối ưu ngân sách.",
         )
-        if st.button("Khôi phục kịch bản mẫu", use_container_width=True):
+        if st.button("Nạp kịch bản đã chọn", use_container_width=True):
+            _apply_scenario_to_session(DEMO_SCENARIOS[selected_preset])
+            st.rerun()
+
+        if st.button("Khôi phục kịch bản Phú Quốc mặc định", use_container_width=True):
             _reset_demo_session_inputs()
             st.rerun()
 
@@ -190,15 +196,20 @@ def _init_form_session_state() -> None:
             st.session_state[key] = value
 
 
+def _apply_scenario_to_session(scenario: Dict[str, Any]) -> None:
+    """Nạp toàn bộ thông số từ một kịch bản mẫu vào trạng thái phiên của biểu mẫu."""
+    st.session_state["input_destination"] = scenario["destination"]
+    st.session_state["input_duration_days"] = int(scenario["duration_days"])
+    st.session_state["input_num_travelers"] = int(scenario["num_travelers"])
+    st.session_state["input_max_budget"] = float(scenario["max_budget"])
+    st.session_state["input_currency"] = scenario["currency"]
+    st.session_state["input_preferences"] = scenario["preferences"]
+    st.session_state["input_special_requirements"] = scenario.get("special_requirements", "")
+
+
 def _reset_demo_session_inputs() -> None:
     """Đưa toàn bộ ô nhập liệu về đúng kịch bản mẫu vượt ngân sách ban đầu."""
-    st.session_state["input_destination"] = DEFAULT_DEMO_SCENARIO["destination"]
-    st.session_state["input_duration_days"] = int(DEFAULT_DEMO_SCENARIO["duration_days"])
-    st.session_state["input_num_travelers"] = int(DEFAULT_DEMO_SCENARIO["num_travelers"])
-    st.session_state["input_max_budget"] = float(DEFAULT_DEMO_SCENARIO["max_budget"])
-    st.session_state["input_currency"] = DEFAULT_DEMO_SCENARIO["currency"]
-    st.session_state["input_preferences"] = DEFAULT_DEMO_SCENARIO["preferences"]
-    st.session_state["input_special_requirements"] = DEFAULT_DEMO_SCENARIO["special_requirements"]
+    _apply_scenario_to_session(DEFAULT_DEMO_SCENARIO)
 
 
 def render_trip_input_form() -> Tuple[bool, TripRequest]:
