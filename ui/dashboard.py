@@ -19,6 +19,7 @@ from config.settings import (
 )
 from core.travel_agent import AgentLogEntry, AgentRunResult, TripRequest
 from tools.calculator_tool import compute_cost_metrics, format_currency
+from tools.export_tool import export_budget_csv, export_report_json
 
 # Ánh xạ loại sự kiện nhật ký sang biểu tượng và nhãn tiếng Việt trực quan
 LOG_EVENT_METADATA: Dict[str, Tuple[str, str]] = {
@@ -554,3 +555,47 @@ def render_final_itinerary(result: AgentRunResult, trip: Optional[TripRequest] =
         mime="text/markdown",
         use_container_width=True,
     )
+
+    col_csv, col_json = st.columns(2)
+    summary = result.final_budget_summary or {}
+    itemized = summary.get("itemized_details", [])
+    currency = summary.get("currency", trip.currency if trip else "VND")
+
+    with col_csv:
+        if itemized:
+            csv_bytes = export_budget_csv(itemized, currency=currency)
+            st.download_button(
+                label="Tải bảng kê chi phí (.csv cho Excel)",
+                data=csv_bytes,
+                file_name=f"tripbudget_{safe_dest}_chi_phi.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+
+    with col_json:
+        trip_info = (
+            {
+                "destination": trip.destination,
+                "duration_days": trip.duration_days,
+                "num_travelers": trip.num_travelers,
+                "max_budget": trip.max_budget,
+                "currency": trip.currency,
+            }
+            if trip
+            else {}
+        )
+        json_bytes = export_report_json(
+            trip_info=trip_info,
+            final_budget_summary=result.final_budget_summary,
+            budget_history=result.budget_history,
+            final_itinerary=result.final_itinerary,
+            correction_attempts=result.correction_attempts,
+            total_steps=result.total_steps,
+        )
+        st.download_button(
+            label="Tải toàn bộ báo cáo kỹ thuật (.json)",
+            data=json_bytes,
+            file_name=f"tripbudget_{safe_dest}_bao_cao.json",
+            mime="application/json",
+            use_container_width=True,
+        )
