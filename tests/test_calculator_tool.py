@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import unittest
 
-from tools.calculator_tool import calculate_total_cost, format_currency
+from tools.calculator_tool import (
+    calculate_total_cost,
+    compare_budget_attempts,
+    compute_cost_metrics,
+    format_compact_currency,
+    format_currency,
+)
 
 
 class TestCalculatorTool(unittest.TestCase):
@@ -59,6 +65,31 @@ class TestCalculatorTool(unittest.TestCase):
             calculate_total_cost([{"name": "Vé", "category": "Khác", "unit_cost": 100}], max_budget=0)["status"],
             "error",
         )
+
+    def test_compact_currency_and_cost_metrics(self) -> None:
+        """Kiểm tra định dạng tiền rút gọn và tính chi phí bình quân theo người/ngày."""
+        self.assertEqual(format_compact_currency(7_500_000, "VND"), "7,50 triệu VNĐ")
+        self.assertEqual(format_compact_currency(500_000, "VND"), "500.000 VNĐ")
+
+        metrics = compute_cost_metrics(6_400_000, num_travelers=2, duration_days=4, currency="VND")
+        self.assertEqual(metrics["cost_per_person"], 3_200_000.0)
+        self.assertEqual(metrics["cost_per_day"], 1_600_000.0)
+        self.assertEqual(metrics["cost_per_person_per_day"], 800_000.0)
+
+    def test_compare_budget_attempts(self) -> None:
+        """Kiểm tra tính toán mức tiết kiệm giữa lần kiểm toán đầu và cuối."""
+        self.assertIsNone(compare_budget_attempts([{"total_cost": 7_000_000, "currency": "VND"}]))
+
+        history = [
+            {"total_cost": 12_000_000, "currency": "VND"},
+            {"total_cost": 8_000_000, "currency": "VND"},
+            {"total_cost": 6_000_000, "currency": "VND"},
+        ]
+        summary = compare_budget_attempts(history)
+        self.assertIsNotNone(summary)
+        self.assertEqual(summary["saved_amount"], 6_000_000.0)
+        self.assertEqual(summary["reduction_percent"], 50.0)
+        self.assertEqual(summary["audit_rounds"], 3)
 
 
 if __name__ == "__main__":
