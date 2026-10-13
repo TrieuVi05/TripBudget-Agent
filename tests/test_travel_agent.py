@@ -150,6 +150,47 @@ class TestTravelBudgetAgent(unittest.TestCase):
         self.assertFalse(result.within_budget)
         self.assertEqual(result.correction_attempts, 3)
         self.assertEqual(len(result.budget_history), 4)
+        self.assertGreaterEqual(result.elapsed_seconds, 0.0)
+        self.assertIsNotNone(result.savings_summary)
+        self.assertEqual(result.savings_summary["saved_amount"], 4_600_000.0)
+
+    def test_guardrail_enforces_calculator_before_finalizing(self) -> None:
+        """Đảm bảo Agent bị nhắc gọi calculate_total_cost nếu cố kết thúc mà chưa kiểm toán."""
+        trip = TripRequest(**DEFAULT_DEMO_SCENARIO)
+        settings = AppSettings(gemini_api_key="AIzaMockKey", max_budget_correction_attempts=3)
+
+        mock_client = MagicMock()
+        mock_client.models.generate_content.side_effect = [
+            # Mô hình thử trả lời luôn không gọi công cụ tính toán
+            _mock_gemini_response([types.Part.from_text(text="Đây là lịch trình ước tính nhẩm.")]),
+            # Sau khi bị nhắc nhở, mô hình gọi calculate_total_cost hợp lệ
+            _mock_gemini_response([
+                types.Part(
+                    function_call=types.FunctionCall(
+                        name="calculate_total_cost",
+                        args={
+                            "max_budget": 7_000_000,
+                            "currency": "VND",
+                            "expenses": [
+                                {"name": "Khách sạn 3 sao", "category": "Lưu trú", "unit_cost": 700_000, "quantity": 3},
+                                {"name": "Ăn uống & di chuyển", "category": "Ẩm thực", "unit_cost": 3_500_000, "quantity": 1},
+                            ],
+                        },
+                    )
+                )
+            ]),
+            # Cuối cùng xuất lịch trình chính thức
+            _mock_gemini_response([types.Part.from_text(text="## Lịch trình đã kiểm toán 5.600.000 VNĐ")]),
+        ]
+
+        with patch("core.travel_agent.genai.Client", return_value=mock_client):
+            agent = TravelBudgetAgent(settings=settings)
+            result = agent.run(trip=trip)
+
+        self.assertTrue(result.success)
+        self.assertTrue(result.within_budget)
+        self.assertEqual(len(result.budget_history), 1)
+        self.assertIn("5.600.000", result.final_itinerary)
 
 
 if __name__ == "__main__":
