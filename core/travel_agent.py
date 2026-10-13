@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+import time
 from typing import Any, Callable, Dict, List, Optional
 
 from google import genai
@@ -17,7 +18,11 @@ from google.genai import types
 from config.settings import AppSettings
 from core.prompts import build_system_instruction, build_user_prompt
 from core.tool_schemas import TOOL_DISPLAY_NAMES, build_tool_declarations
-from tools.calculator_tool import calculate_total_cost, format_currency
+from tools.calculator_tool import (
+    calculate_total_cost,
+    compare_budget_attempts,
+    format_currency,
+)
 from tools.search_tool import search_travel_info
 
 
@@ -69,6 +74,8 @@ class AgentRunResult:
     correction_attempts: int = 0
     total_steps: int = 0
     within_budget: bool = False
+    elapsed_seconds: float = 0.0
+    savings_summary: Optional[Dict[str, Any]] = None
     error_message: Optional[str] = None
 
 
@@ -200,6 +207,7 @@ class TravelBudgetAgent:
             AgentRunResult chứa lịch trình cuối cùng, nhật ký tư duy/công cụ và lịch sử ngân sách.
         """
         trip.validate()
+        started_at = time.monotonic()
 
         logs: List[AgentLogEntry] = []
         budget_history: List[Dict[str, Any]] = []
@@ -276,6 +284,8 @@ class TravelBudgetAgent:
                     within_budget=bool(
                         last_budget_result and last_budget_result.get("is_within_budget")
                     ),
+                    elapsed_seconds=round(time.monotonic() - started_at, 2),
+                    savings_summary=compare_budget_attempts(budget_history),
                     error_message=error_msg,
                 )
 
@@ -300,6 +310,8 @@ class TravelBudgetAgent:
                     within_budget=bool(
                         last_budget_result and last_budget_result.get("is_within_budget")
                     ),
+                    elapsed_seconds=round(time.monotonic() - started_at, 2),
+                    savings_summary=compare_budget_attempts(budget_history),
                     error_message=error_msg,
                 )
 
@@ -562,4 +574,6 @@ class TravelBudgetAgent:
             correction_attempts=correction_attempts,
             total_steps=total_steps,
             within_budget=within_budget,
+            elapsed_seconds=round(time.monotonic() - started_at, 2),
+            savings_summary=compare_budget_attempts(budget_history),
         )
