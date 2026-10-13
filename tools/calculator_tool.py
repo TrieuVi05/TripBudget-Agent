@@ -69,6 +69,40 @@ def format_currency(amount: float, currency: str = "VND") -> str:
     return f"{amount:,.2f} {normalized_currency}"
 
 
+def format_compact_currency(amount: float, currency: str = "VND") -> str:
+    """Định dạng rút gọn số tiền (ví dụ: 7,0 triệu VNĐ) phục vụ hiển thị tóm tắt."""
+    normalized_currency = (currency or "VND").upper().strip()
+    if normalized_currency == "VND" and abs(amount) >= 1_000_000:
+        millions = amount / 1_000_000
+        return f"{millions:,.2f} triệu VNĐ".replace(".", ",")
+    return format_currency(amount, normalized_currency)
+
+
+def compute_cost_metrics(
+    total_cost: float,
+    num_travelers: int,
+    duration_days: int,
+    currency: str = "VND",
+) -> Dict[str, Any]:
+    """Tính chi phí bình quân theo từng hành khách và theo từng ngày du lịch."""
+    safe_travelers = max(1, int(num_travelers))
+    safe_days = max(1, int(duration_days))
+    total_dec = _to_decimal(total_cost, "total_cost")
+
+    cost_per_person = _round_money(total_dec / Decimal(safe_travelers), currency)
+    cost_per_day = _round_money(total_dec / Decimal(safe_days), currency)
+    cost_per_person_per_day = _round_money(
+        total_dec / Decimal(safe_travelers * safe_days), currency
+    )
+
+    return {
+        "cost_per_person": cost_per_person,
+        "cost_per_day": cost_per_day,
+        "cost_per_person_per_day": cost_per_person_per_day,
+        "currency": (currency or "VND").upper().strip(),
+    }
+
+
 def calculate_total_cost(
     expenses: List[Dict[str, Any]],
     max_budget: float,
