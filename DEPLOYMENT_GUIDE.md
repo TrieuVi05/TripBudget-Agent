@@ -37,21 +37,34 @@ flowchart LR
 tripbudget-agent/
 ├── app.py                     # Điểm khởi chạy chính kết nối Giao diện (UI) và Lõi Agent (Core)
 ├── requirements.txt           # Danh sách thư viện Python phụ thuộc
+├── pyproject.toml             # Metadata dự án & cấu hình công cụ Python
 ├── .env.example               # Tệp mẫu cấu hình biến môi trường (GEMINI_API_KEY, giới hạn vòng lặp)
+├── .gitignore                 # Bảo vệ tệp .env chứa khóa bí mật và thư mục tạm khỏi Git
+├── README.md                  # Tài liệu giới thiệu nhanh & hướng dẫn chạy kiểm thử
 ├── DEPLOYMENT_GUIDE.md        # Tài liệu kiến trúc và hướng dẫn triển khai (tệp này)
+├── CHANGELOG.md               # Nhật ký các mốc phát hành tính năng
+├── CONTRIBUTING.md            # Quy ước đóng góp mã nguồn và kiểm thử
+├── .github/
+│   └── workflows/ci.yml       # Quy trình CI GitHub Actions kiểm tra cú pháp & chạy unittest
+├── .streamlit/
+│   └── config.toml            # Cấu hình giao diện và màu sắc chủ đạo cho Streamlit
 ├── config/
 │   ├── __init__.py            # Xuất giao diện gói cấu hình
-│   └── settings.py            # Tải GEMINI_API_KEY bằng python-dotenv, cấu hình model & hằng số
+│   └── settings.py            # Tải GEMINI_API_KEY bằng python-dotenv, bộ kịch bản mẫu & tiền tệ
 ├── tools/
 │   ├── __init__.py            # Xuất giao diện gói công cụ
-│   ├── search_tool.py         # Công cụ tra cứu web đóng gói duckduckgo-search
-│   └── calculator_tool.py     # Công cụ tính tổng chi phí tất định (calculate_total_cost)
+│   ├── search_tool.py         # Công cụ tra cứu web duckduckgo-search kèm bộ nhớ đệm TTL
+│   ├── calculator_tool.py     # Công cụ tính tổng chi phí tất định, mức tiết kiệm & chi phí/người
+│   └── export_tool.py         # Công cụ xuất bảng kê CSV (UTF-8 BOM cho Excel) và báo cáo JSON
 ├── core/
 │   ├── __init__.py            # Xuất giao diện gói lõi Agent
-│   └── travel_agent.py        # Động cơ Agent dùng google-genai SDK & vòng tự điều chỉnh ngân sách
-└── ui/
-    ├── __init__.py            # Xuất giao diện gói UI
-    └── dashboard.py           # Các thành phần Streamlit: biểu mẫu mẫu, nhật ký tư duy, biểu đồ, lịch trình
+│   ├── prompts.py             # Mẫu câu lệnh hệ thống và người dùng 100% tiếng Việt
+│   ├── tool_schemas.py        # Lược đồ khai báo Native Function Calling cho Google GenAI SDK
+│   └── travel_agent.py        # Động cơ Agent điều phối vòng lặp tự điều chỉnh ngân sách
+├── ui/
+│   ├── __init__.py            # Xuất giao diện gói UI
+│   └── dashboard.py           # Các thành phần Streamlit: kịch bản mẫu, nhật ký lọc sự kiện, xuất tệp
+└── tests/                     # Bộ kiểm thử đơn vị và tích hợp (unittest) cho toàn bộ mô-đun
 ```
 
 ### 2.3. Phân tách Trách nhiệm từng Mô-đun
