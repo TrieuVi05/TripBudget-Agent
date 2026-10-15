@@ -499,15 +499,40 @@ def render_budget_overview(
             st.dataframe(pd.DataFrame(item_rows), use_container_width=True, hide_index=True)
 
 
+# Bộ lọc nhanh sự kiện nhật ký trên giao diện tiếng Việt
+LOG_FILTER_OPTIONS: Dict[str, Optional[set]] = {
+    "Tất cả sự kiện": None,
+    "Suy luận & Kế hoạch": {"plan", "thought", "final"},
+    "Công cụ (Search & Calculator)": {"tool_call", "tool_result"},
+    "Kiểm toán & Tự điều chỉnh ngân sách": {"budget_alert", "budget_ok", "error"},
+}
+
+
 def render_agent_logs(logs: List[AgentLogEntry], expanded: bool = False) -> None:
-    """Hiển thị khu vực mở rộng 'Nhật ký Tư duy & Thực thi Công cụ của Agent'."""
+    """Hiển thị khu vực mở rộng 'Nhật ký Tư duy & Thực thi Công cụ của Agent' kèm bộ lọc."""
     label = f"Nhật ký Tư duy & Thực thi Công cụ của Agent ({len(logs)} sự kiện)"
     with st.expander(label, expanded=expanded):
         if not logs:
             st.caption("Chưa có nhật ký nào được ghi nhận.")
             return
 
-        for idx, entry in enumerate(logs, start=1):
+        selected_filter = st.selectbox(
+            "Lọc loại sự kiện nhật ký",
+            options=list(LOG_FILTER_OPTIONS.keys()),
+            key="agent_log_filter",
+        )
+        allowed_types = LOG_FILTER_OPTIONS[selected_filter]
+        filtered_logs = (
+            [entry for entry in logs if entry.event_type in allowed_types]
+            if allowed_types is not None
+            else logs
+        )
+
+        if not filtered_logs:
+            st.caption("Không có sự kiện nào khớp với bộ lọc đã chọn.")
+            return
+
+        for idx, entry in enumerate(filtered_logs, start=1):
             icon, badge_label = LOG_EVENT_METADATA.get(entry.event_type, ("[SỰ KIỆN]", entry.event_type))
             header_text = f"**#{idx} [{entry.timestamp}] {icon} {badge_label} — {entry.title}**"
 
@@ -528,7 +553,7 @@ def render_agent_logs(logs: List[AgentLogEntry], expanded: bool = False) -> None
                         language="json",
                     )
 
-            if idx < len(logs):
+            if idx < len(filtered_logs):
                 st.divider()
 
 
