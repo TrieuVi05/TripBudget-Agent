@@ -122,11 +122,17 @@ def main() -> None:
         render_agent_logs(last_result.logs, expanded=True)
         return
 
-    render_budget_overview(last_result)
+    render_budget_overview(last_result, trip=last_trip)
     st.write("")
     render_agent_logs(last_result.logs, expanded=False)
     st.write("")
     render_final_itinerary(last_result, trip=last_trip)
+
+    st.write("")
+    if st.button("Xóa kết quả phiên chạy hiện tại", use_container_width=False):
+        st.session_state.pop("last_run_result", None)
+        st.session_state.pop("last_trip_request", None)
+        st.rerun()
 
 
 if __name__ == "__main__":
