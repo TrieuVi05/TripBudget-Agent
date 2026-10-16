@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Thư viện chính thức của Google Gemini SDK (hỗ trợ gemini-2.5-flash & Native Function Calling)
 google-genai>=1.10.0
 
