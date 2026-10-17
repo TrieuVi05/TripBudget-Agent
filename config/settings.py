@@ -18,7 +18,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE_PATH = PROJECT_ROOT / ".env"
 
 # Hằng số mặc định cho mô hình Gemini và công cụ
-DEFAULT_GEMINI_MODEL: str = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL: str = "gemini-3.5-flash"
+SUPPORTED_GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-2.5-flash",
+)
 DEFAULT_TEMPERATURE: float = 0.4
 DEFAULT_CURRENCY: str = "VND"
 

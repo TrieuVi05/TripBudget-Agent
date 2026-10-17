@@ -1,7 +1,7 @@
 [project]
 name = "tripbudget-agent"
 version = "1.1.0"
-description = "Hệ thống Agentic AI Tự hành Hoạch định Lịch trình & Tối ưu Ngân sách Du lịch bằng Gemini 2.5 Flash"
+description = "Hệ thống Agentic AI Tự hành Hoạch định Lịch trình & Tối ưu Ngân sách Du lịch bằng Gemini 3.5 Flash"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

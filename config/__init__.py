@@ -10,6 +10,7 @@ from config.settings import (
     MAX_BUDGET_CORRECTION_ATTEMPTS,
     MAX_SEARCH_RESULTS,
     SUPPORTED_CURRENCIES,
+    SUPPORTED_GEMINI_MODELS,
     AppSettings,
     load_settings,
     validate_currency,
@@ -26,6 +27,7 @@ __all__ = [
     "MAX_BUDGET_CORRECTION_ATTEMPTS",
     "MAX_SEARCH_RESULTS",
     "SUPPORTED_CURRENCIES",
+    "SUPPORTED_GEMINI_MODELS",
     "load_settings",
     "validate_currency",
 ]

@@ -1,7 +1,7 @@
 # Báo cáo Kỹ thuật & Hướng dẫn Triển khai: TripBudget Agent
 
 > **Hệ thống Agentic AI Tự hành Hoạch định Lịch trình & Tối ưu Ngân sách Du lịch**
-> Xây dựng trên nền tảng **Python**, **Google GenAI SDK (`gemini-2.5-flash`)**, **DuckDuckGo Search**, công cụ tính toán tất định bằng **Python (`Decimal`)** và giao diện trực quan **Streamlit**.
+> Xây dựng trên nền tảng **Python**, **Google GenAI SDK (`gemini-3.5-flash`)**, **DuckDuckGo Search**, công cụ tính toán tất định bằng **Python (`Decimal`)** và giao diện trực quan **Streamlit**.
 
 ---
 
@@ -25,7 +25,7 @@ flowchart LR
     App --> UI["ui/dashboard.py (Giao diện Streamlit & Nhật ký)"]
     App --> Config["config/settings.py (Biến môi trường & Hằng số)"]
     App --> Agent["core/travel_agent.py (Động cơ Agent Tự hành)"]
-    Agent --> Gemini["Google Gemini API (gemini-2.5-flash / Native Function Calling)"]
+    Agent --> Gemini["Google Gemini API (gemini-3.5-flash / Native Function Calling)"]
     Agent --> SearchTool["tools/search_tool.py (DuckDuckGo Web Search)"]
     Agent --> CalcTool["tools/calculator_tool.py (Bộ tính ngân sách tất định)"]
     SearchTool --> Web["Internet (Dữ liệu giá & địa điểm thực tế)"]
@@ -196,7 +196,7 @@ Trước khi cài đặt và vận hành dự án, hãy đảm bảo máy tính 
 1. **Python:** Phiên bản **3.10 trở lên** (khuyến nghị Python 3.11). Kiểm tra bằng lệnh `python --version`.
 2. **Trình quản lý gói `pip`:** Phiên bản mới nhất (`python -m pip install --upgrade pip`).
 3. **Khóa API Google Gemini (`GEMINI_API_KEY`):** Có thể tạo miễn phí tại [Google AI Studio](https://aistudio.google.com/apikey).
-4. **Kết nối Internet ổn định:** Cần thiết để gọi Gemini API (`gemini-2.5-flash`) và thực hiện tra cứu trực tuyến qua DuckDuckGo.
+4. **Kết nối Internet ổn định:** Cần thiết để gọi Gemini API (`gemini-3.5-flash`) và thực hiện tra cứu trực tuyến qua DuckDuckGo.
 5. **Hệ điều hành:** Hỗ trợ đầy đủ trên Windows 10/11 (PowerShell), macOS và Linux.
 
 ---
@@ -248,7 +248,7 @@ cp .env.example .env
 
 ```env
 GEMINI_API_KEY=AIzaSy_khoa_api_thuc_te_cua_ban
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash
 GEMINI_TEMPERATURE=0.4
 MAX_BUDGET_CORRECTION_ATTEMPTS=3
 MAX_AGENT_STEPS=15
