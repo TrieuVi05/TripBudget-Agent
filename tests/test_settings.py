@@ -21,7 +21,7 @@ class TestSettingsModule(unittest.TestCase):
 
     def test_default_constants(self) -> None:
         """Đảm bảo hằng số mô hình Gemini và giới hạn tự điều chỉnh đúng thiết kế."""
-        self.assertEqual(DEFAULT_GEMINI_MODEL, "gemini-3.5-flash")
+        self.assertEqual(DEFAULT_GEMINI_MODEL, "gemini-3.5-flash-lite")
         self.assertEqual(MAX_BUDGET_CORRECTION_ATTEMPTS, 3)
         self.assertGreater(DEFAULT_DEMO_SCENARIO["max_budget"], 0)
 

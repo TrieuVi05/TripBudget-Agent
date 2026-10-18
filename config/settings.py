@@ -17,14 +17,8 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE_PATH = PROJECT_ROOT / ".env"
 
-# Hằng số mặc định cho mô hình Gemini và công cụ
-DEFAULT_GEMINI_MODEL: str = "gemini-3.5-flash"
-SUPPORTED_GEMINI_MODELS: tuple[str, ...] = (
-    "gemini-3.5-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.8-flash",
-    "gemini-2.5-flash",
-)
+# Hằng số mặc định cho mô hình Gemini và công cụ (cố định theo chính sách API hiện hành)
+DEFAULT_GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 DEFAULT_TEMPERATURE: float = 0.4
 DEFAULT_CURRENCY: str = "VND"
 
@@ -189,7 +183,8 @@ def load_settings(api_key_override: Optional[str] = None) -> AppSettings:
         if api_key_override and api_key_override.strip()
         else os.getenv("GEMINI_API_KEY", "").strip()
     )
-    resolved_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    # Cố định sử dụng gemini-3.5-flash-lite để tránh lỗi 404 với các mô hình cũ đã ngừng hỗ trợ
+    resolved_model = DEFAULT_GEMINI_MODEL
 
     return AppSettings(
         gemini_api_key=resolved_api_key,
