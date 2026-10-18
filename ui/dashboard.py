@@ -16,7 +16,6 @@ from config.settings import (
     AppSettings,
     DEFAULT_DEMO_SCENARIO,
     DEMO_SCENARIOS,
-    SUPPORTED_GEMINI_MODELS,
 )
 from core.travel_agent import AgentLogEntry, AgentRunResult, TripRequest
 from tools.calculator_tool import compute_cost_metrics, format_currency
@@ -98,6 +97,27 @@ def inject_custom_styles() -> None:
             font-size: 0.92rem;
             line-height: 1.45;
         }
+        .online-status-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 0.75rem;
+            border-radius: 8px;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            font-weight: 600;
+            font-size: 0.92rem;
+            margin-bottom: 0.75rem;
+        }
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #22c55e;
+            display: inline-block;
+            flex-shrink: 0;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -111,7 +131,7 @@ def render_header() -> None:
         <div class="hero-banner">
             <h1>TripBudget Agent — Trợ lý AI Tối ưu Du lịch & Ngân sách</h1>
             <p>
-                Hệ thống Agentic AI tự hành sử dụng <strong>Gemini 3.5 Flash</strong> kết hợp tra cứu dữ liệu thực tế
+                Hệ thống Agentic AI tự hành sử dụng <strong>Gemini 3.5 Flash Lite</strong> kết hợp tra cứu dữ liệu thực tế
                 và công cụ tính toán tất định bằng Python. Tự động phát hiện vượt ngân sách và kích hoạt vòng lặp
                 thay thế phương án tiết kiệm tối đa 3 lần cho đến khi chi phí phù hợp mục tiêu.
             </p>
@@ -121,14 +141,14 @@ def render_header() -> None:
     )
 
 
-def render_sidebar_settings(base_settings: AppSettings) -> Tuple[str, str, int]:
-    """Hiển thị thanh bên cấu hình API Key, chọn mô hình Gemini và nút nạp kịch bản mẫu.
+def render_sidebar_settings(base_settings: AppSettings) -> Tuple[str, int]:
+    """Hiển thị thanh bên cấu hình API Key, trạng thái trực tuyến và nút nạp kịch bản mẫu.
 
     Args:
         base_settings: Cấu hình nền được đọc từ biến môi trường / tệp .env.
 
     Returns:
-        Bộ (api_key_override, selected_model, max_correction_attempts) do người dùng chọn.
+        Bộ (api_key_override, max_correction_attempts) do người dùng chọn.
     """
     with st.sidebar:
         st.header("Cấu hình Hệ thống")
@@ -149,18 +169,11 @@ def render_sidebar_settings(base_settings: AppSettings) -> Tuple[str, str, int]:
         )
 
         st.markdown("---")
-        st.subheader("Thông số Tác nhân AI")
-        model_options = list(SUPPORTED_GEMINI_MODELS)
-        if base_settings.gemini_model not in model_options:
-            model_options.insert(0, base_settings.gemini_model)
-        default_model_idx = model_options.index(base_settings.gemini_model)
-        selected_model = st.selectbox(
-            "Mô hình Gemini",
-            options=model_options,
-            index=default_model_idx,
-            help="Chọn mô hình Gemini dùng cho vòng lặp lập kế hoạch và gọi công cụ.",
+        st.subheader("Trạng thái Tác nhân AI")
+        st.markdown(
+            '<div class="online-status-row"><span class="online-dot"></span><span>Trực tuyến</span></div>',
+            unsafe_allow_html=True,
         )
-        st.info(f"**Mô hình đang chọn:** `{selected_model}`\n\n**Công cụ:** DuckDuckGo Search + Python Calculator")
 
         max_corrections = st.slider(
             "Số vòng tự điều chỉnh ngân sách tối đa",
@@ -189,7 +202,7 @@ def render_sidebar_settings(base_settings: AppSettings) -> Tuple[str, str, int]:
             _reset_demo_session_inputs()
             st.rerun()
 
-    return api_key_override, selected_model, max_corrections
+    return api_key_override, max_corrections
 
 
 def _init_form_session_state() -> None:

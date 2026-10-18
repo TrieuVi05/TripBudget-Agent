@@ -39,13 +39,12 @@ def main() -> None:
 
     # Tải cấu hình cơ sở từ biến môi trường / tệp .env
     base_settings = load_settings()
-    api_key_override, selected_model, max_corrections = render_sidebar_settings(base_settings)
+    api_key_override, max_corrections = render_sidebar_settings(base_settings)
 
     # Cập nhật cấu hình phiên chạy hiện tại nếu người dùng điều chỉnh trên thanh bên
     active_settings = load_settings(api_key_override=api_key_override)
     active_settings = replace(
         active_settings,
-        gemini_model=selected_model,
         max_budget_correction_attempts=max_corrections,
     )
 
