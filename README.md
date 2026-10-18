@@ -1,6 +1,6 @@
 ## TripBudget Agent — Trợ lý AI Tối ưu Du lịch & Ngân sách Tự hành
 
-**TripBudget Agent** là ứng dụng Agentic AI kiến trúc mô-đun sử dụng **Google Gemini (`gemini-3.5-flash`)** kết hợp **DuckDuckGo Search**, bộ tính toán tất định bằng **Python (`Decimal`)** và giao diện **Streamlit** hoàn toàn bằng tiếng Việt.
+**TripBudget Agent** là ứng dụng Agentic AI kiến trúc mô-đun sử dụng **Google Gemini (`gemini-3.5-flash-lite`)** kết hợp **DuckDuckGo Search**, bộ tính toán tất định bằng **Python (`Decimal`)** và giao diện **Streamlit** hoàn toàn bằng tiếng Việt.
 
 ## Tính năng nổi bật
 

@@ -5,7 +5,7 @@ Mọi thay đổi đáng chú ý của dự án **TripBudget Agent** đều đư
 ## [1.1.0] - 2026-12-13
 
 ### Tính năng mới (Added)
-- Nâng cấp mô hình mặc định lên `gemini-3.5-flash` và bổ sung bộ chọn mô hình Gemini (`gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`) trực tiếp trên thanh bên.
+- Chuẩn hóa cố định mô hình `gemini-3.5-flash-lite` theo chính sách Google Gemini API và tinh gọn thanh bên hiển thị chỉ báo trạng thái trực tuyến.
 - Bổ sung bộ 4 kịch bản mẫu đa điểm đến (`DEMO_SCENARIOS`): Phú Quốc 4N3Đ, Đà Lạt 3N2Đ, Đà Nẵng - Hội An 4N3Đ và Tokyo 5N4Đ (USD).
 - Bổ sung bộ nhớ đệm ngắn hạn (TTL 300 giây) và chuẩn hóa truy vấn cho `search_travel_info` nhằm hạn chế lỗi giới hạn tốc độ từ DuckDuckGo.
 - Bổ sung công cụ tính mức tiết kiệm giữa các vòng kiểm toán (`compare_budget_attempts`) và chi phí bình quân theo người/ngày (`compute_cost_metrics`).
